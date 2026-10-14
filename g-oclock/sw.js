@@ -1,9 +1,9 @@
-const CACHE_NAME = "g-oclock-v35";
+const CACHE_NAME = "g-oclock-v36";
 const APP_SHELL = [
     "./",
     "./index.html",
     "./styles.css?v=33",
-    "./app.js?v=35",
+    "./app.js?v=36",
     "./manifest.json",
     "./icons/icon-180.png",
     "./icons/icon-192.png",

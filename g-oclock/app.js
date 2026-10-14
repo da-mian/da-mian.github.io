@@ -24,9 +24,15 @@ const DOSE_INTERVAL_MINUTES = 60;
 const ELIMINATION_RATE = Math.log(2) / 40;
 const ABSORPTION_RATE = 0.0769716504832833;
 
+const REFERENCE_DOSE_COUNT = 3;
+
 function steadyStateHourlyPeak() {
-    const eliminationAccumulation = 1 / (1 - Math.exp(-ELIMINATION_RATE * DOSE_INTERVAL_MINUTES));
-    const absorptionAccumulation = 1 / (1 - Math.exp(-ABSORPTION_RATE * DOSE_INTERVAL_MINUTES));
+    let eliminationAccumulation = 0;
+    let absorptionAccumulation = 0;
+    for (let dose = 0; dose < REFERENCE_DOSE_COUNT; dose += 1) {
+        eliminationAccumulation += Math.exp(-ELIMINATION_RATE * DOSE_INTERVAL_MINUTES * dose);
+        absorptionAccumulation += Math.exp(-ABSORPTION_RATE * DOSE_INTERVAL_MINUTES * dose);
+    }
     const peakMinutes = Math.log(
         (ABSORPTION_RATE * absorptionAccumulation) /
         (ELIMINATION_RATE * eliminationAccumulation)
