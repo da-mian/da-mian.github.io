@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Nuestro 2026</title>
+<style>
+  :root { --accent: #34c759; --pin: #0a84ff; --muted: rgba(255,255,255,.72); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #000; color: #fff; overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+    overscroll-behavior: none; touch-action: none; -webkit-user-select: none; user-select: none; }
+
+  #deck { position: fixed; inset: 0; perspective: 1300px; }
+  .slide { position: absolute; inset: 0; overflow: hidden; background: #000; }
+  .slide[hidden] { display: none; }
+  .fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  #under { z-index: 2; } #over { z-index: 4; }
+  .fx > * { position: absolute; }
+
+  /* Photo slide: .tilt moves with the phone (everything together, so nothing doubles),
+     .scene holds the photo, the clean plate and the cut-out people for the transitions */
+  .tilt { position: absolute; inset: -18px; will-change: transform; }
+  .slide img.backdrop { transform: scale(1.1); }
+  .fit, .scene, .bg, .subj { position: absolute; inset: 0; }
+  .scene, .subj { will-change: transform; }
+  .subj { transform-origin: 50% 90%; opacity: 0; }
+  .slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    pointer-events: none; -webkit-user-drag: none; }
+  .bg .plate { opacity: 0; }
+  .subj .outline { opacity: 0;
+    filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff)
+            drop-shadow(0 -3px 0 #fff) drop-shadow(0 20px 30px rgba(0,0,0,.6)); }
+  .shade { position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(to bottom, rgba(0,0,0,.45) 0%, transparent 18%, transparent 50%, rgba(0,0,0,.85) 100%); }
+
+  /* Caption */
+  .cap { position: absolute; left: 22px; right: 22px; bottom: calc(86px + env(safe-area-inset-bottom));
+    will-change: transform, opacity; text-shadow: 0 1px 12px rgba(0,0,0,.5); }
+  .cap .when { font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .cap h2 { margin: 4px 0 8px; font-size: 40px; line-height: 1; letter-spacing: -.03em; font-weight: 800; }
+  .cap p { margin: 0; font-size: 17px; line-height: 1.42; max-width: 340px; color: rgba(255,255,255,.94); }
+  .es { margin-top: 10px; font-size: 17px; font-weight: 600; color: #ffd60a; }
+  .es small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+  /* Top chip and progress */
+  #top { position: fixed; z-index: 6; left: 16px; right: 16px; top: max(14px, env(safe-area-inset-top));
+    display: flex; align-items: center; gap: 10px; pointer-events: none; transition: opacity .4s; }
+  .chip { display: flex; align-items: center; gap: 8px; padding: 7px 12px 7px 7px; border-radius: 999px;
+    background: rgba(30,30,34,.55); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .chip .dot { width: 24px; height: 24px; border-radius: 50%; background: var(--pin); display: grid; place-items: center; font-size: 12px; }
+  .bars { margin-left: auto; display: flex; gap: 3px; flex-shrink: 0; }
+  .bars i { width: 11px; height: 3px; border-radius: 2px; background: rgba(255,255,255,.3); transition: background .3s; }
+  .bars i.on { background: #fff; }
+
+  /* Swipe hint */
+  #hint { position: fixed; z-index: 6; left: 0; right: 0; bottom: calc(22px + env(safe-area-inset-bottom));
+    text-align: center; font-size: 13px; color: var(--muted); pointer-events: none; transition: opacity .4s; }
+  #hint .chev { display: block; margin: 0 auto 4px; width: 22px; height: 22px; animation: bob 1.6s ease-in-out infinite; }
+  @keyframes bob { 0%,100% { transform: translateY(4px); opacity: .5 } 50% { transform: translateY(-6px); opacity: 1 } }
+
+  /* Intro and the key at the end (Find My style) */
+  .intro, .end { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 16px; padding: 30px; }
+  .intro { background: radial-gradient(circle at 50% 38%, #12301c 0%, #050607 60%); }
+  .end { background: radial-gradient(circle at 50% 38%, #3a2a08 0%, #070503 62%); }
+  .inner { display: flex; flex-direction: column; align-items: center; gap: 16px; will-change: transform, opacity; }
+  .radar { position: relative; width: 210px; height: 210px; }
+  .radar span { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--ring, var(--accent)); opacity: 0; animation: ping 2.6s infinite; }
+  .radar span:nth-child(2) { animation-delay: .87s; } .radar span:nth-child(3) { animation-delay: 1.73s; }
+  .radar .core { position: absolute; inset: 76px; border-radius: 50%; background: var(--ring, var(--accent));
+    box-shadow: 0 0 50px var(--ring, var(--accent)); display: grid; place-items: center; font-size: 28px; }
+  .end .radar { --ring: #ffcc33; }
+  .end .radar .core { font-size: 30px; animation: glow 2.2s ease-in-out infinite; }
+  @keyframes glow { 50% { box-shadow: 0 0 90px #ffcc33; } }
+  @keyframes ping { 0% { transform: scale(.3); opacity: .9 } 100% { transform: scale(1.2); opacity: 0 } }
+  .k { font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .intro h1, .end h1 { margin: 0; font-size: 34px; letter-spacing: -.03em; line-height: 1.1; }
+  .intro p, .end p { margin: 0; color: var(--muted); font-size: 17px; line-height: 1.45; max-width: 300px; }
+  .end p b { color: #fff; }
+  .xmas { background: radial-gradient(circle at 50% 35%, #8a1d24 0%, #3b0b10 55%, #0d2414 100%); }
+  .xmas .tree { position: absolute; left: 0; right: 0; top: 24%; text-align: center; font-size: 120px; filter: drop-shadow(0 0 40px rgba(255,214,10,.5)); }
+  .end .es { font-size: 20px; }
+  .float { position: absolute; bottom: -40px; font-size: 22px; opacity: 0; animation: rise linear infinite; pointer-events: none; }
+  @keyframes rise { 0% { transform: translateY(0) rotate(-10deg); opacity: 0 } 10% { opacity: .9 } 100% { transform: translateY(-110vh) rotate(15deg); opacity: 0 } }
+</style>
+</head>
+<body>
+<div id="deck"><div class="fx" id="under"></div><div class="fx" id="over"></div></div>
+
+<div id="top">
+  <div class="chip"><span class="dot">📍</span><span id="chipText">Nuestro 2026</span></div>
+  <div class="bars" id="bars"></div>
+</div>
+<div id="hint">
+  <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>
+  <span id="hintText">Deslizá hacia arriba</span>
+</div>
+
+<script>
+/* ================= content: edit the texts here =================
+   fx = how this slide arrives: radar, lift, cube, zoom, wave, steps, bands, hearts, blobs, eclipse */
+const TOTAL_STOPS = 9;
+const SLIDES = [
+  { type: "intro" },
+
+  { stop: 0, photo: "A2", fx: "radar", chip: "Taipéi · Marzo", when: "Parada 1 · Marzo", title: "Taipéi",
+    text: "Así arrancaban nuestros viajes este año." },
+  { stop: 0, photo: "A3", fx: "lift", chip: "Taipéi · Marzo",
+    text: "No me acuerdo si esto fue antes o después de vomitar en el boliche 🤢" },
+
+  { stop: 1, photo: "B2", fx: "wave", chip: "Filipinas · Marzo", when: "Parada 2 · Marzo", title: "Filipinas" },
+  { stop: 1, photo: "B5", fx: "zoom", chip: "Filipinas · Marzo",
+    text: "Quemando calorías y comiendo casi nada. ¡Viva Fritaña! 🍗" },
+
+  { stop: 2, photo: "C4", fx: "cube", chip: "Palawan · Marzo", when: "Parada 3 · Marzo", title: "Palawan",
+    text: "Yo remo, vos posás. 🛶" },
+  { stop: 2, photo: "C1", fx: "lift", chip: "Palawan · Marzo" },
+
+  { stop: 3, photo: "D1", fx: "steps", chip: "La Palma · Mayo", when: "Parada 4 · Mayo", title: "La Palma",
+    text: "Otro volcán con mi lindo. 🌋" },
+  { stop: 3, photo: "G1", fx: "bands", chip: "Gran Canaria · Mayo",
+    text: "Un poco de fiesta, para variar. 🌈" },
+  { stop: 3, photo: "H2", fx: "cube", chip: "Valencia · Mayo",
+    text: "Y un poquito de Valencia." },
+
+  { stop: 4, photo: "W2", fx: "hearts", chip: "WHOLE · Julio", when: "Parada 5 · Julio", title: "WHOLE",
+    text: "Más fiesta, esta vez todavía mejor. ❤️" },
+  { stop: 4, photo: "W3", fx: "blobs", chip: "WHOLE · Julio" },
+
+  { stop: 5, photo: "E1", fx: "eclipse", chip: "España · Agosto", when: "Parada 6 · 12 de agosto", title: "España",
+    text: "El increíble eclipse. 🌑" },
+  { stop: 5, photo: "E2", fx: "lift", chip: "España · Agosto",
+    text: "Mi lindo ❤️" },
+  { stop: 5, photo: "E6", fx: "zoom", chip: "Madrid · Agosto",
+    text: "¡Viva Fritaña #2! 🇪🇸" },
+
+  { stop: 6, photo: "F3", fx: "cube", chip: "Berlín · Casa", when: "Parada 7 · Casa", title: "Berlín",
+    text: "Estar en casa con vos también es hermoso." },
+  { stop: 6, photo: "P1", fx: "rings", chip: "Berlín · 23 de agosto", when: "23 de agosto", title: "¡Sí! 💍",
+    text: "Y las mejores cosas pasan justo acá." },
+
+  { stop: 7, photo: "J3", fx: "wave", chip: "Corfú · Octubre", when: "Parada 8 · Octubre", title: "Corfú",
+    text: "¿Qué azul es más hermoso: el mar o mi lindo? 💙" },
+  { stop: 7, photo: "J5", fx: "lift", chip: "Corfú · Octubre" },
+
+  // photo: add the Christmas photo here later (e.g. photo: "X1"); without one it shows a snowy card
+  { stop: 8, photo: null, fx: "steps", chip: "Núremberg · Diciembre", when: "Parada 9 · Diciembre", title: "Navidad",
+    text: "Navidad con vos y tu familia: lejos, las mejores Navidades de mi vida. 🎄" },
+
+  { type: "end", fx: "hearts" }
+];
+
+/* ================= helpers ================= */
+const $ = id => document.getElementById(id);
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const smooth = (t, a, b) => { const x = clamp((t - a) / (b - a)); return x * x * (3 - 2 * x); };
+const ease = t => 1 - Math.pow(1 - t, 3);
+const W = () => innerWidth, H = () => innerHeight, HYP = () => Math.hypot(innerWidth, innerHeight);
+const PALETTE = ["#ff375f", "#ff9f0a", "#ffd60a", "#30d158", "#64d2ff", "#bf5af2"];
+const PRIDE = ["#e40303", "#ff8c00", "#ffed00", "#008026", "#004dff", "#750787"];
+const HEART = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 92"><path d="M50 90C20 66 0 49 0 27 0 11 12 0 27 0c10 0 18 6 23 14C55 6 63 0 73 0c15 0 27 11 27 27 0 22-20 39-50 63z"/></svg>')}")`;
+const setMask = (el, v, size) => {
+  for (const p of ["mask", "webkitMask"]) {
+    el.style[p + "Image"] = v ? HEART : "none";
+    el.style[p + "Size"] = v ? `${size}px ${size * .92}px` : "";
+    el.style[p + "Position"] = "50% 46%"; el.style[p + "Repeat"] = "no-repeat";
+  }
+};
+
+/* ================= building slides ================= */
+function build(s) {
+  const el = document.createElement("section");
+  el.className = "slide";
+  if (s.type === "intro") {
+    el.classList.add("intro");
+    el.innerHTML = `<div class="inner"><div class="radar"><span></span><span></span><span></span><div class="core">🎁</div></div>
+      <div class="k">Para mi lindo 🎄</div><h1>Nuestro 2026</h1>
+      <p>Un año, ${TOTAL_STOPS} lugares y una sorpresa al final 🎁</p></div>`;
+  } else if (s.type === "end") {
+    el.classList.add("end");
+    el.innerHTML = Array.from({ length: 14 }, (_, i) =>
+      `<span class="float" style="left:${(i * 37) % 96}%;animation-duration:${6 + (i * 7) % 5}s;animation-delay:${(i * 1.3) % 6}s">${["❤️", "💛", "✨", "💖"][i % 4]}</span>`).join("") +
+      `<div class="inner"><div class="radar"><span></span><span></span><span></span><div class="core">🔑</div></div>
+      <div class="k">Está muy cerca…</div>
+      <h1>Falta un objeto&nbsp;…</h1>
+      <p><b>Preguntale a tu lindo por la última llave 🔑</b></p>
+      <div class="es">Te amo, mi lindo ❤️<small>Feliz Navidad 🎄</small></div></div>`;
+  } else if (!s.photo) {
+    el.classList.add("xmas");
+    el.innerHTML = `<div class="tilt"><div class="scene">${Array.from({ length: 22 }, (_, i) =>
+      `<span class="float" style="left:${(i * 41) % 97}%;font-size:${12 + (i * 7) % 16}px;animation-duration:${7 + (i * 5) % 6}s;animation-delay:${(i * 0.9) % 7}s">❄️</span>`).join("")}
+      <div class="tree">🎄</div></div></div>
+      <div class="shade"></div>
+      <div class="cap">
+        ${s.when ? `<div class="when">${s.when}</div>` : ""}
+        ${s.title ? `<h2>${s.title}</h2>` : ""}
+        ${s.text ? `<p>${s.text}</p>` : ""}
+      </div>`;
+  } else {
+    el.innerHTML = `
+      <div class="tilt"><img class="backdrop" src="img/${s.photo}_blur.webp" alt=""><div class="fit"><div class="scene">
+        <div class="bg"><img src="img/${s.photo}_full.webp" alt=""><img class="plate" src="img/${s.photo}.webp" alt=""></div>
+        <div class="subj"><img src="img/${s.photo}_cut.webp" alt=""><img class="outline" src="img/${s.photo}_cut.webp" alt=""></div>
+      </div></div></div>
+      <div class="shade"></div>
+      <div class="cap">
+        ${s.when ? `<div class="when">${s.when}</div>` : ""}
+        ${s.title ? `<h2>${s.title}</h2>` : ""}
+        ${s.text ? `<p>${s.text}</p>` : ""}
+        ${s.es ? `<div class="es">${s.es}<small>${s.esDe}</small></div>` : ""}
+      </div>`;
+  }
+  el.parts = {
+    scene: el.querySelector(".scene"), bg: el.querySelector(".bg"), subj: el.querySelector(".subj"),
+    outline: el.querySelector(".outline"), plate: el.querySelector(".plate"), cap: el.querySelector(".cap"),
+    inner: el.querySelector(".inner")
+  };
+  return el;
+}
+const els = SLIDES.map(build);
+els.forEach(e => { e.hidden = true; $("deck").insertBefore(e, $("under")); });
+
+/* ================= fitting faces on a tall phone screen =================
+   Where the faces sit horizontally in each photo (0 = left edge, 1 = right edge), from face detection.
+   On a narrow screen the photo is shifted so the faces stay in view, and zoomed out if they are
+   too far apart (a blurred copy of the photo fills the space above and below). */
+const FACES = { A2: [.39, .55], A3: [.41, .67], B2: [.31, .66], B5: [.39, .61], C4: [.45, .50], C1: [.18, .63],
+  D1: [.21, .57], G1: [.33, .74], H2: [.61, .72], W2: [.43, .51], W3: [0, 1], E2: [.43, .65], E6: [.50, .82],
+  F3: [.17, .92], P1: [.32, .42], J3: [.63, .71], J5: [.23, .27] };
+function applyFit(el) {
+  const s = SLIDES[els.indexOf(el)], fit = el.querySelector(".fit");
+  if (!fit) return;
+  // the photo box keeps the photo's own 3:4 shape and covers the screen, like object-fit: cover
+  const tw = innerWidth + 36, th = innerHeight + 36, bh = Math.max(th, tw / .75), bw = bh * .75;
+  Object.assign(fit.style, { inset: "auto", width: `${bw}px`, height: `${bh}px`, left: `${(tw - bw) / 2}px`, top: `${(th - bh) / 2}px` });
+  const vis = tw / bw;                                                       // share of the photo width that is visible
+  if (vis >= 1 || !FACES[s.photo]) { fit.style.transform = "none"; return; }
+  const [f0, f1] = FACES[s.photo], need = Math.min(1, f1 - f0 + .1);
+  const k = Math.max(vis, Math.min(1, vis / need));                          // zoom out only as much as needed
+  const view = vis / k, c = clamp((f0 + f1) / 2, view / 2, 1 - view / 2);
+  fit.style.transform = `translateX(${(.5 - c) * k * bw}px) scale(${k})`;
+}
+addEventListener("resize", () => els.forEach(applyFit));
+
+/* ================= shared pieces of every transition ================= */
+const deck = $("deck");
+// Back to the plain photo: the cut-out is hidden, so at rest nothing can sit out of place
+function rest(el) {
+  Object.assign(el.style, { transform: "none", transformOrigin: "", borderRadius: "0px", zIndex: 1, filter: "none", opacity: 1, clipPath: "none", webkitClipPath: "none" });
+  setMask(el, false);
+  const P = el.parts;
+  if (P.scene) Object.assign(P.scene.style, { transform: "none", filter: "none", transformOrigin: "" });
+  if (P.bg) { P.bg.style.transform = "none"; P.bg.style.filter = "none"; P.plate.style.opacity = 0; }
+  if (P.subj) { P.subj.style.transform = "none"; P.subj.style.opacity = 0; P.outline.style.opacity = 0; }
+  if (P.inner) { P.inner.style.transform = "none"; P.inner.style.opacity = 1; }
+  if (P.cap) { P.cap.style.opacity = 1; P.cap.style.transform = "none"; }
+  applyFit(el);
+}
+const clip = (el, v) => { el.style.clipPath = v; el.style.webkitClipPath = v; };
+const bell = (t, c, w) => Math.max(0, 1 - Math.abs(t - c) / w);              // 0..1 peak around c
+// Whole screen pulls back a little in the middle of the swipe (no shaking)
+function punch(t, shake = 0, zoom = 0) {
+  deck.style.transform = zoom ? `scale(${1 - zoom * Math.sin(Math.PI * t)})` : "none";
+}
+
+// Outgoing slide: the people peel off as a sticker and fly at you, the photo falls back and blurs
+function liftOut(a, t, amt = 1) {
+  const A = a.parts; a.style.zIndex = 1;
+  if (A.cap) { A.cap.style.opacity = 1 - smooth(t, 0, .25); A.cap.style.transform = `translateY(${-t * 80}px)`; }
+  if (A.inner) { A.inner.style.transform = `translateY(${-t * 30 * amt}%) scale(${1 + t * .6})`; A.inner.style.opacity = 1 - smooth(t, .15, .6); }
+  if (!A.bg) return;
+  const on = t > .002, lift = smooth(t, 0, .3);
+  A.plate.style.opacity = smooth(t, 0, .1);
+  A.bg.style.transform = `translateY(${-t * 22 * amt}%) scale(${1 + t * .15})`;
+  A.bg.style.filter = on ? `blur(${smooth(t, 0, .4) * 22}px) brightness(${1 - t * .65}) saturate(${1 + t * .6})` : "none";
+  A.subj.style.opacity = on ? 1 - smooth(t, .6, .92) : 0;
+  A.subj.style.transform = `translateY(${-t * 60 * amt}%) scale(${1 + lift * .15 + t * .55 * amt}) rotate(${-lift * 5 * amt}deg)`;
+  A.outline.style.opacity = lift;
+}
+// Incoming slide (for the reveal effects): plain photo settling from a zoom
+function arrive(b, t, from = 1.25) {
+  const B = b.parts; b.style.zIndex = 3;
+  if (B.scene) B.scene.style.transform = `scale(${from - (from - 1) * ease(t)})`;
+  if (B.inner) B.inner.style.transform = `scale(${.7 + .3 * ease(t)})`;
+  if (B.cap) { B.cap.style.opacity = smooth(t, .62, 1); B.cap.style.transform = `translateY(${(1 - t) * 60}px)`; }
+}
+const add = (layer, css, html = "") => { const d = document.createElement("div"); d.style.cssText = css; d.innerHTML = html; $(layer).appendChild(d); return d; };
+const many = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+const confetti = (layer, n, colors) => many(n, i => add(layer, `left:0;top:0;width:${7 + (i * 7) % 8}px;height:${11 + (i * 5) % 10}px;border-radius:2px;background:${colors[i % colors.length]}`));
+const emojis = (layer, n, list, min = 18, range = 26) => many(n, i => add(layer, `left:0;top:0;font-size:${min + (i * 7) % range}px`, list[i % list.length]));
+// particles fly out of (cx, cy) and fall with gravity as k goes 0 -> 1
+function burst(list, k, cx, cy, spread) {
+  list.forEach((el, i) => {
+    const ang = i * 2.39996, sp = spread * (.35 + ((i * 53) % 100) / 100 * .9), kk = clamp(k);
+    const x = cx + Math.cos(ang) * sp * kk, y = cy + Math.sin(ang) * sp * kk + kk * kk * spread * .7;
+    el.style.transform = `translate(${x}px,${y}px) rotate(${kk * (300 + i * 47)}deg) scale(${.5 + kk * .9})`;
+    el.style.opacity = kk > 0 && kk < 1 ? Math.min(1, (1 - kk) * 3) : 0;
+  });
+}
+
+/* ================= the effects ================= */
+const FX = {
+  // the next photo swings up as a 3D card with a shine, its people land last as a sticker
+  lift: {
+    setup() { this.shine = add("over", "top:0;bottom:0;left:-60%;width:60%;opacity:0;background:linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent)"); },
+    render(a, b, t) {
+      liftOut(a, t, 1); punch(t, 0, .05);
+      const u = 1 - t, B = b.parts; b.style.zIndex = 3;
+      Object.assign(b.style, { transformOrigin: "50% 0%", transform: `translateY(${u * 100}%) rotateX(${u * 35}deg) scale(${1 - u * .12})`, borderRadius: `${u * 40}px ${u * 40}px 0 0` });
+      if (B.bg) {
+        const moving = t < .999, pop = Math.sin(clamp((t - .7) / .3) * Math.PI) * .07;
+        B.bg.style.transform = `translateY(${-u * 30}%)`;
+        B.plate.style.opacity = moving ? 1 : 0;
+        B.subj.style.opacity = moving ? 1 : 0;
+        B.subj.style.transform = `translateY(${-u * 30}%) scale(${1 + u * .4 + pop}) rotate(${u * 6}deg)`;
+        B.outline.style.opacity = 1 - smooth(t, .6, 1);
+      }
+      if (B.inner) B.inner.style.transform = `translateY(${u * 30}%)`;
+      if (B.cap) { B.cap.style.opacity = smooth(t, .6, 1); B.cap.style.transform = `translateY(${u * 60}px)`; }
+      this.shine.style.opacity = bell(t, .7, .25);
+      this.shine.style.transform = `translateX(${smooth(t, .45, .95) * 280}%) skewX(-15deg)`;
+    }
+  },
+
+  // a 3D cube rolling upwards, the whole thing pulls back so you see it turn
+  cube: {
+    render(a, b, t) {
+      const u = 1 - t;
+      liftOut(a, t * .35, .4); punch(t, 0, .22);
+      Object.assign(a.style, { zIndex: 1, transformOrigin: "50% 100%", transform: `translateY(${-t * 100}%) rotateX(${t * 90}deg)`, filter: `brightness(${1 - t * .85})` });
+      Object.assign(b.style, { zIndex: 3, transformOrigin: "50% 0%", transform: `translateY(${u * 100}%) rotateX(${-u * 90}deg)`, filter: `brightness(${1 - u * .85})` });
+      arrive(b, t, 1.08);
+    }
+  },
+
+  // warp speed straight into the photo, through a burst of light
+  zoom: {
+    setup() {
+      const m = "-webkit-mask-image:radial-gradient(circle, transparent 10%, #000 42%);mask-image:radial-gradient(circle, transparent 10%, #000 42%)";
+      this.rays = add("over", `inset:-60%;opacity:0;background:repeating-conic-gradient(from 0deg, transparent 0 2.5deg, rgba(255,255,255,.8) 2.5deg 3deg);${m}`);
+      this.rays2 = add("over", `inset:-60%;opacity:0;background:repeating-conic-gradient(from 1deg, transparent 0 5deg, rgba(100,210,255,.7) 5deg 6deg, transparent 6deg 9deg, rgba(255,55,95,.6) 9deg 10deg);${m}`);
+      this.flash = add("over", "inset:0;opacity:0;background:radial-gradient(circle at 50% 50%, #fff 0%, #fff 25%, rgba(255,255,255,.7) 45%, transparent 80%)");
+    },
+    render(a, b, t) {
+      const A = a.parts, B = b.parts;
+      a.style.zIndex = 1; b.style.zIndex = 3; punch(t, 12, 0);
+      if (A.scene) Object.assign(A.scene.style, { transformOrigin: "50% 55%", transform: `scale(${1 + Math.pow(t, 1.4) * 4})`, filter: `blur(${smooth(t, .1, .45) * 16}px) brightness(${1 + t})` });
+      if (A.cap) A.cap.style.opacity = 1 - smooth(t, 0, .2);
+      if (A.inner) A.inner.style.transform = `scale(${1 + t * 4})`;
+      b.style.opacity = smooth(t, .4, .6);
+      if (B.scene) Object.assign(B.scene.style, { transform: `scale(${2.2 - 1.2 * ease(t)})`, filter: `blur(${(1 - smooth(t, .45, .9)) * 16}px)` });
+      if (B.cap) { B.cap.style.opacity = smooth(t, .7, 1); B.cap.style.transform = `translateY(${(1 - t) * 50}px)`; }
+      const peak = Math.sin(Math.PI * clamp(t));
+      this.rays.style.opacity = peak; this.rays.style.transform = `rotate(${t * 60}deg) scale(${.5 + t * 1.3})`;
+      this.rays2.style.opacity = peak * .9; this.rays2.style.transform = `rotate(${-t * 80}deg) scale(${.6 + t * 1.6})`;
+      this.flash.style.opacity = bell(t, .5, .18);
+    }
+  },
+
+  // a big wave rolls over the screen with foam and spray
+  wave: {
+    setup() {
+      this.deep = add("under", "inset:0;background:linear-gradient(#003e8a,#0a84ff)");
+      this.mid = add("under", "inset:0;background:linear-gradient(#0a84ff,#5ac8fa)");
+      this.foam = add("under", "inset:0;background:rgba(255,255,255,.95)");
+      this.drops = many(40, i => add("over", `left:0;top:0;width:${5 + i % 6}px;height:${5 + i % 6}px;border-radius:50%;background:#fff;box-shadow:0 0 6px #bff`));
+    },
+    render(a, b, t) {
+      liftOut(a, t, .6); arrive(b, t, 1.2); punch(t, 4, .04);
+      const h = H(), w = W(), E = h * (1.15 - t * 1.4), amp = 18 + 60 * Math.sin(Math.PI * t), ph = t * 9;
+      const y = (x, off, phs) => E + off + amp * Math.sin(x * 8.2 + ph + phs) + amp * .45 * Math.sin(x * 19 - ph * 1.4 + phs);
+      const poly = (off, phs) => `polygon(${many(31, i => `${i / 30 * 100}% ${y(i / 30, off, phs)}px`).join(",")},100% 100%,0% 100%)`;
+      clip(b, poly(0, 0)); clip(this.foam, poly(-18, .7)); clip(this.mid, poly(-60, 1.6)); clip(this.deep, poly(-110, 2.6));
+      this.drops.forEach((el, i) => {
+        const x = ((i * 37) % 100) / 100, k = (t * 3 + i * .13) % 1, up = Math.sin(Math.PI * k) * (60 + (i * 29) % 140);
+        el.style.transform = `translate(${x * w}px, ${y(x, -18, .7) - up}px)`;
+        el.style.opacity = t > .03 && t < .97 ? Math.sin(Math.PI * k) : 0;
+      });
+    }
+  },
+
+  // eight columns jump up one after the other, each with a glowing colour edge
+  steps: {
+    setup() {
+      const cols = ["#ff375f", "#ff9f0a", "#ffd60a", "#30d158", "#64d2ff", "#0a84ff", "#bf5af2", "#ff2d92"];
+      this.cols = cols.map((c, i) => add("under", `left:${i / 8 * 100}%;width:${100 / 8 + .3}%;top:0;bottom:0;background:linear-gradient(${c}, ${c} 60%, #fff)`));
+    },
+    render(a, b, t) {
+      liftOut(a, t, .7); arrive(b, t, 1.18); punch(t, 3, .06);
+      const h = H(), pts = [];
+      this.cols.forEach((c, i) => {
+        const p = smooth(t, i * .055, .5 + i * .055), bounce = Math.sin(p * Math.PI) * h * .06, y = h * (1 - p) - bounce * (p > .8 ? 0 : 1);
+        pts.push(`${i / 8 * 100}% ${y}px`, `${(i + 1) / 8 * 100}% ${y}px`);
+        c.style.top = `${y - h * .28 * Math.sin(Math.PI * p)}px`;
+      });
+      clip(b, `polygon(${pts.join(",")},100% 100%,0% 100%)`);
+    }
+  },
+
+  // huge rainbow bands sweep up the screen with glitter (Pride)
+  bands: {
+    setup() {
+      this.b = PRIDE.map(c => add("under", `inset:0;background:${c}`));
+      this.glitter = emojis("over", 36, ["✨", "⭐️", "💫"], 14, 22);
+    },
+    render(a, b, t) {
+      liftOut(a, t, .7); arrive(b, t, 1.18); punch(t, 5, .07);
+      const h = H(), w = W(), k = h * .16, bh = h * .12, all = bh * 6;
+      const F = (h + k) - t * (h + all + 2 * k);
+      this.b.forEach((el, i) => {
+        const y0 = F + i * bh, y1 = y0 + bh + 1;
+        clip(el, `polygon(0% ${y0 + k}px,100% ${y0 - k}px,100% ${y1 - k}px,0% ${y1 + k}px)`);
+      });
+      clip(b, `polygon(0% ${F + all + k}px,100% ${F + all - k}px,100% 100%,0% 100%)`);
+      this.glitter.forEach((el, i) => {
+        const x = ((i * 41) % 100) / 100, yy = F + ((i * 67) % 100) / 100 * all + k - 2 * k * x;
+        el.style.transform = `translate(${x * w - 10}px, ${yy - 10}px) rotate(${t * 400 + i * 30}deg) scale(${.6 + Math.sin(t * 20 + i) * .4})`;
+        el.style.opacity = t > .02 && t < .98 ? 1 : 0;
+      });
+    }
+  },
+
+  // a beating heart opens up the next photo, a storm of hearts flies up
+  hearts: {
+    setup() {
+      this.rim = add("under", "inset:0;background:#ff375f");
+      this.rim2 = add("under", "inset:0;background:#fff");
+      this.p = emojis("over", 46, ["❤️", "💖", "💕", "💗", "💘"], 20, 44);
+      this.flash = add("over", "inset:0;opacity:0;background:radial-gradient(circle, rgba(255,90,140,.7), transparent 70%)");
+    },
+    render(a, b, t) {
+      liftOut(a, t, .7); arrive(b, t, 1.2); punch(t, 4, .05);
+      const beat = 1 + Math.max(0, Math.sin(t * Math.PI * 7)) * .18 * (1 - t);
+      const size = Math.pow(smooth(t, 0, 1), 1.6) * HYP() * 3.4 * beat;
+      if (t < .999) { setMask(b, true, size); setMask(this.rim, true, size * 1.12 + 40 * Math.sin(Math.PI * t)); setMask(this.rim2, true, size * 1.25 + 60 * Math.sin(Math.PI * t)); }
+      else { setMask(b, false); this.rim.style.opacity = 0; this.rim2.style.opacity = 0; }
+      this.flash.style.opacity = bell(t, .35, .2);
+      const w = W(), h = H();
+      this.p.forEach((el, i) => {
+        const d = (i * .021) % .45, k = clamp((t - d) / .55);
+        const x = ((i * 53) % 100) / 100 * w + Math.sin(k * 6 + i) * 30;
+        el.style.transform = `translate(${x}px, ${h * (1.05 - k * 1.3)}px) rotate(${Math.sin(i + k * 4) * 25}deg) scale(${.5 + k})`;
+        el.style.opacity = k > 0 && k < 1 ? Math.sin(Math.PI * k) : 0;
+      });
+    }
+  },
+
+  // festival paint blobs burst open with confetti, the next photo pops out of a circle
+  blobs: {
+    setup() {
+      const spots = [[20, 80], [80, 70], [50, 30], [10, 20], [90, 15], [50, 95], [30, 50], [75, 40], [5, 60], [95, 90]];
+      this.c = spots.map(([x, y], i) => add("under", `left:${x}%;top:${y}%;width:0;height:0;border-radius:50%;background:radial-gradient(circle at 35% 35%, rgba(255,255,255,.4), ${PALETTE[(i + 4) % 6]} 40%)`));
+      this.ring = add("over", "left:50%;top:55%;border-radius:50%;border:8px solid #fff;box-shadow:0 0 14px #fff");
+      this.conf = confetti("over", 70, PALETTE);
+    },
+    render(a, b, t) {
+      liftOut(a, t, .7); arrive(b, t, 1.25); punch(t, 6, .06);
+      const hyp = HYP();
+      this.c.forEach((el, i) => {
+        const p = smooth(t, i * .035, .3 + i * .035), over = 1 + Math.sin(p * Math.PI) * .15;
+        const r = p * hyp * .7 * over;
+        Object.assign(el.style, { width: `${2 * r}px`, height: `${2 * r}px`, marginLeft: `${-r}px`, marginTop: `${-r}px` });
+      });
+      const p = smooth(t, .35, 1), R = Math.pow(p, 1.2) * hyp * (1 + Math.sin(p * Math.PI) * .1);
+      clip(b, `circle(${R}px at 50% 55%)`);
+      Object.assign(this.ring.style, { width: `${2 * R}px`, height: `${2 * R}px`, marginLeft: `${-R}px`, marginTop: `${-R}px`, opacity: R > 2 ? 1 - smooth(t, .8, 1) : 0 });
+      burst(this.conf, (t - .35) / .6, W() / 2, H() * .55, Math.max(W(), H()) * .6);
+    }
+  },
+
+  // the moon slides over, the sky goes dark with stars, a diamond ring flashes, then totality opens the next photo
+  eclipse: {
+    setup() {
+      this.stars = many(50, i => add("over", `left:${(i * 47) % 100}%;top:${(i * 71) % 100}%;width:${1 + i % 3}px;height:${1 + i % 3}px;border-radius:50%;background:#fff;box-shadow:0 0 4px #fff`));
+      this.corona = add("over", "border-radius:50%;background:radial-gradient(circle, rgba(255,236,190,1) 20%, rgba(255,190,90,.6) 30%, rgba(255,150,50,.25) 45%, transparent 68%)");
+      this.moon = add("over", "border-radius:50%;background:radial-gradient(circle at 40% 35%, #1a1a1a, #000 70%)");
+      this.diamond = add("over", "width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#fff;box-shadow:0 0 30px 12px #fff, 0 0 90px 40px rgba(255,230,170,.9)");
+      this.ring = add("over", "left:50%;top:42%;border-radius:50%;border:5px solid #fff6d8;box-shadow:0 0 16px 4px #ffd27a");
+      this.flash = add("over", "inset:0;opacity:0;background:radial-gradient(circle at 50% 42%, #fff 0%, rgba(255,240,200,.8) 30%, transparent 75%)");
+    },
+    render(a, b, t) {
+      liftOut(a, t * .5, .3); punch(t, 0, .05);
+      a.style.filter = `brightness(${1 - smooth(t, .1, .42) * .95})`;
+      arrive(b, t, 1.3);
+      const w = W(), h = H(), r = Math.min(w, h) * .25, cy = h * .42;
+      const cx = w * (-.3 + smooth(t, 0, .42) * .8);
+      const glow = smooth(t, .25, .42);
+      Object.assign(this.moon.style, { left: `${cx - r}px`, top: `${cy - r}px`, width: `${2 * r}px`, height: `${2 * r}px`,
+        opacity: 1 - smooth(t, .55, .8) });
+      Object.assign(this.corona.style, { left: `${cx - r * 2.6}px`, top: `${cy - r * 2.6}px`, width: `${r * 5.2}px`, height: `${r * 5.2}px`,
+        opacity: (.25 + glow * .75) * (1 - smooth(t, .55, .8)), transform: `scale(${.8 + glow * .4})` });
+      this.stars.forEach((s, i) => s.style.opacity = smooth(t, .2 + (i % 5) * .03, .4) * (1 - smooth(t, .55, .7)) * (.5 + .5 * Math.sin(t * 40 + i)));
+      Object.assign(this.diamond.style, { left: `${cx + r * .7}px`, top: `${cy - r * .7}px`, opacity: bell(t, .45, .06) });
+      this.flash.style.opacity = bell(t, .53, .08);
+      const R = t > .45 ? r + Math.pow(smooth(t, .45, 1), 1.6) * HYP() : 0;
+      clip(b, `circle(${R}px at 50% 42%)`);
+      Object.assign(this.ring.style, { width: `${2 * R}px`, height: `${2 * R}px`, marginLeft: `${-R}px`, marginTop: `${-R}px`, opacity: R > 0 ? 1 - smooth(t, .8, 1) : 0 });
+    }
+  },
+
+  // two gold rings spin in and lock together, a golden flash and confetti open the photo
+  rings: {
+    setup() {
+      const ring = "border-radius:50%;border:13px solid #f5c542;box-shadow:0 0 35px rgba(255,200,80,1), inset 0 0 16px rgba(255,240,200,.9)";
+      this.glow = add("under", "inset:0;background:radial-gradient(circle at 50% 45%, #fff3c4 0%, #f5c542 35%, #7a5200 100%)");
+      this.r1 = add("over", ring); this.r2 = add("over", ring);
+      this.conf = confetti("over", 80, ["#f5c542", "#fff3c4", "#ffd60a", "#ffffff", "#e8a317"]);
+      this.sp = emojis("over", 30, ["✨", "💛", "⭐️"], 14, 20);
+      this.flash = add("over", "inset:0;opacity:0;background:radial-gradient(circle at 50% 45%, #fff 0%, #fff 20%, rgba(255,236,170,.9) 45%, transparent 85%)");
+    },
+    render(a, b, t) {
+      liftOut(a, t, .5); punch(t, 8, .06);
+      a.style.filter = `brightness(${1 - smooth(t, .05, .4) * .7})`;
+      arrive(b, t, 1.25);
+      const w = W(), h = H(), r = Math.min(w, h) * .2, cx = w / 2, cy = h * .45;
+      const m = smooth(t, 0, .4), gap = r * .55, fade = 1 - smooth(t, .62, .85);
+      [[this.r1, -1], [this.r2, 1]].forEach(([el, s]) => {
+        const x = cx + s * (w * .8 * (1 - m) + gap * m) - r;
+        Object.assign(el.style, { left: `${x}px`, top: `${cy - r}px`, width: `${2 * r}px`, height: `${2 * r}px`, opacity: fade,
+          transform: `perspective(600px) rotateY(${s * (1 - m) * 540}deg) rotate(${s * (1 - m) * 90}deg) scale(${1 + bell(t, .45, .1) * .25})` });
+      });
+      this.flash.style.opacity = bell(t, .5, .14);
+      const R = t > .45 ? Math.pow(smooth(t, .45, 1), 1.4) * HYP() : 0;
+      clip(b, `circle(${R}px at 50% 45%)`);
+      clip(this.glow, `circle(${R + 60 * Math.sin(Math.PI * t)}px at 50% 45%)`);
+      burst(this.conf, (t - .42) / .58, cx, cy, Math.max(w, h) * .55);
+      burst(this.sp, (t - .4) / .5, cx, cy, Math.max(w, h) * .4);
+    }
+  },
+
+  // Find My sonar: rings pulse out of the radar and open the first photo
+  radar: {
+    setup(a) {
+      const r = (a.parts.inner && a.parts.inner.querySelector(".radar") || a).getBoundingClientRect();
+      this.cx = r.left + r.width / 2; this.cy = r.top + r.height / 2;
+      this.rings = many(5, () => add("over", "border-radius:50%;border:5px solid #34c759;box-shadow:0 0 12px #34c759"));
+      this.flash = add("over", `inset:0;opacity:0;background:radial-gradient(circle at ${this.cx}px ${this.cy}px, rgba(120,255,160,.9), transparent 60%)`);
+    },
+    render(a, b, t) {
+      liftOut(a, t, .3); arrive(b, t, 1.3); punch(t, 3, .05);
+      const R = Math.pow(smooth(t, 0, 1), 1.4) * HYP() * 1.1;
+      clip(b, `circle(${R}px at ${this.cx}px ${this.cy}px)`);
+      this.flash.style.opacity = bell(t, .12, .12);
+      this.rings.forEach((el, i) => {
+        const rr = R * (1 - i * .14) + Math.sin(t * 30 + i) * 6;
+        Object.assign(el.style, { left: `${this.cx - rr}px`, top: `${this.cy - rr}px`, width: `${2 * rr}px`, height: `${2 * rr}px`, opacity: rr > 4 ? (1 - smooth(t, .75, 1)) * (1 - i * .17) : 0 });
+      });
+    }
+  }
+};
+
+/* ================= state + chrome ================= */
+let cur = 0;
+function clearFx() { $("under").innerHTML = ""; $("over").innerHTML = ""; deck.style.transform = "none"; }
+function show(i) {
+  clearFx();
+  els.forEach((e, k) => { e.hidden = k !== i; rest(e); });
+  cur = i;
+  const s = SLIDES[i];
+  $("chipText").textContent = s.chip || "Nuestro 2026";
+  $("top").style.opacity = s.type ? 0 : 1;
+  $("bars").innerHTML = Array.from({ length: TOTAL_STOPS }, (_, k) => `<i class="${s.stop != null && k <= s.stop ? "on" : ""}"></i>`).join("");
+  $("hint").style.opacity = i < SLIDES.length - 1 ? 1 : 0;
+  $("hintText").textContent = i === 0 ? "Deslizá hacia arriba para empezar" : "Deslizá hacia arriba";
+  [i + 1, i + 2].forEach(k => SLIDES[k] && SLIDES[k].photo &&
+    ["", "_full", "_cut"].forEach(x => new Image().src = `img/${SLIDES[k].photo}${x}.webp`));
+}
+function begin(p) {
+  clearFx();
+  els.forEach(rest);
+  p.a.hidden = false; p.b.hidden = false;
+  p.fx = Object.create(FX[SLIDES[els.indexOf(p.b)].fx || "lift"]);
+  if (p.fx.setup) p.fx.setup(p.a);
+  $("hint").style.opacity = 0;
+}
+const render = (p, t) => p.fx.render(p.a, p.b, clamp(t));
+
+/* ================= swipe handling (the effect follows the finger) ================= */
+/* The finger sets where the effect should be; the effect follows at a capped speed,
+   so even a quick flick plays the whole effect calmly (it may finish after the finger is gone). */
+const MIN_MS = 850;   // a full transition never takes less than this
+let drag = null, run = null;
+const busy = () => run && run.release !== null;
+function pair(dir) {
+  if (dir > 0 && cur < els.length - 1) return { a: els[cur], b: els[cur + 1], next: cur + 1, t0: 0, sign: 1 };
+  if (dir < 0 && cur > 0) return { a: els[cur - 1], b: els[cur], next: cur - 1, t0: 1, sign: -1 };
+  return null;
+}
+function startRun(p, target, release = null) {
+  begin(p);
+  run = { p, shown: p.t0, target, release, last: performance.now() };
+  requestAnimationFrame(tick);
+}
+function tick(now) {
+  if (!run) return;
+  const dt = Math.min(50, now - run.last); run.last = now;
+  const diff = run.target - run.shown;
+  const want = diff * (1 - Math.exp(-dt / 110)), cap = dt / MIN_MS;
+  run.shown += Math.sign(want) * Math.min(Math.abs(want), cap);
+  if (run.release !== null && Math.abs(run.target - run.shown) < .003) {
+    const next = run.release; render(run.p, run.target); run = null; show(next); return;
+  }
+  render(run.p, run.shown);
+  requestAnimationFrame(tick);
+}
+function onDown(e) {
+  if (busy()) return;
+  requestMotion();
+  drag = { y: e.clientY, p: null, t: 0, lastY: e.clientY, lastT: performance.now(), v: 0 };
+}
+function onMove(e) {
+  if (!drag) return;
+  const dy = drag.y - e.clientY; // positive = finger moving up
+  const now = performance.now();
+  drag.v = (drag.lastY - e.clientY) / Math.max(1, now - drag.lastT); drag.lastY = e.clientY; drag.lastT = now;
+  if (!drag.p) {
+    if (Math.abs(dy) < 6) return;
+    drag.p = pair(Math.sign(dy));
+    if (!drag.p) { drag = null; return; }
+    startRun(drag.p, drag.p.t0);
+  }
+  const prog = clamp(Math.abs(dy) / (innerHeight * .6));
+  drag.t = drag.p.sign > 0 ? prog : 1 - prog;
+  run.target = drag.t;
+}
+function onUp() {
+  if (!drag) return;
+  const d = drag; drag = null;
+  if (!d.p || !run) return;
+  const moved = d.p.sign > 0 ? d.t : 1 - d.t;
+  const fling = d.p.sign > 0 ? d.v > .4 : d.v < -.4;
+  const commit = moved > .2 || fling;
+  run.target = commit ? (d.p.sign > 0 ? 1 : 0) : d.p.t0;
+  run.release = commit ? d.p.next : cur;
+}
+function go(dir) {
+  if (run) return;
+  const p = pair(dir); if (!p) return;
+  startRun(p, p.sign > 0 ? 1 : 0, p.next);
+}
+addEventListener("pointerdown", onDown);
+addEventListener("pointermove", onMove);
+addEventListener("pointerup", onUp);
+addEventListener("pointercancel", onUp);
+addEventListener("keydown", e => {  // desktop testing
+  if (e.key === "ArrowDown" || e.key === " ") go(1);
+  if (e.key === "ArrowUp") go(-1);
+});
+let wheelLock = 0;
+addEventListener("wheel", e => { const n = Date.now(); if (Math.abs(e.deltaY) > 20 && n > wheelLock) { wheelLock = n + 900; go(Math.sign(e.deltaY)); } }, { passive: true });
+
+/* ================= tilt (gyroscope on the phone, mouse on desktop) ================= */
+let motionAsked = false, base = null;
+const tilt = { x: 0, y: 0 }, target = { x: 0, y: 0 };
+function requestMotion() {
+  if (motionAsked) return; motionAsked = true;
+  const D = window.DeviceOrientationEvent;
+  if (D && typeof D.requestPermission === "function") D.requestPermission().catch(() => {});
+}
+addEventListener("deviceorientation", e => {
+  if (e.gamma == null) return;
+  if (!base) base = { b: e.beta, g: e.gamma };
+  target.x = clamp((e.gamma - base.g) / 22, -1, 1);
+  target.y = clamp((e.beta - base.b) / 22, -1, 1);
+});
+addEventListener("mousemove", e => { target.x = e.clientX / innerWidth * 2 - 1; target.y = e.clientY / innerHeight * 2 - 1; });
+(function loop(now) {
+  const idle = { x: Math.sin(now / 2700) * .25, y: Math.cos(now / 3300) * .18 };
+  tilt.x += (target.x + idle.x - tilt.x) * .07;
+  tilt.y += (target.y + idle.y - tilt.y) * .07;
+  document.querySelectorAll(".slide:not([hidden]) .tilt").forEach(p => {
+    p.style.transform = `translate3d(${-tilt.x * 14}px, ${-tilt.y * 14}px, 0) rotateY(${tilt.x * 2}deg) rotateX(${-tilt.y * 2}deg)`;
+  });
+  requestAnimationFrame(loop);
+})(0);
+
+show(0);
+</script>
+</body>
+</html>
