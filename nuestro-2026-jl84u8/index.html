@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" id="html">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
@@ -81,6 +81,11 @@
   .intro h1, .end h1 { margin: 0; font-size: 34px; letter-spacing: -.03em; line-height: 1.1; }
   .intro p, .end p { margin: 0; color: var(--muted); font-size: 17px; line-height: 1.45; max-width: 300px; }
   .end p b { color: #fff; }
+  .lang { display: flex; gap: 10px; margin-top: 10px; }
+  .lang button, .again { font: inherit; font-size: 15px; font-weight: 600; color: #fff; border: 1px solid rgba(255,255,255,.25);
+    background: rgba(255,255,255,.08); border-radius: 999px; padding: 9px 16px; cursor: pointer; touch-action: manipulation; }
+  .lang button.on { background: var(--accent); border-color: var(--accent); color: #04210f; }
+  .again { margin-top: 18px; background: #ffcc33; border-color: #ffcc33; color: #2a1d00; padding: 11px 22px; font-size: 16px; }
   .xmas { background: radial-gradient(circle at 50% 35%, #8a1d24 0%, #3b0b10 55%, #0d2414 100%); }
   .xmas .tree { position: absolute; left: 0; right: 0; top: 24%; text-align: center; font-size: 120px; filter: drop-shadow(0 0 40px rgba(255,214,10,.5)); }
   .end .es { font-size: 20px; }
@@ -101,54 +106,92 @@
 </div>
 
 <script>
-/* ================= content: edit the texts here =================
+/* ================= content: edit the texts here (Spanish first, German in "de") =================
    fx = how this slide arrives: radar, lift, cube, zoom, wave, steps, bands, hearts, blobs, eclipse */
 const TOTAL_STOPS = 9;
 const SLIDES = [
   { type: "intro" },
 
-  { stop: 0, photo: "A2", fx: "radar", chip: "Taipéi · Marzo", when: "Parada 1 · Marzo", title: "Taipéi",
+  { stop: 0, photo: "A2", fx: "radar",
+    de: { chip: "Taipeh · März", when: "Stopp 1 · März", title: "Taipeh", text: "So fingen unsere Reisen dieses Jahr an." },
+    chip: "Taipéi · Marzo", when: "Parada 1 · Marzo", title: "Taipéi",
     text: "Así arrancaban nuestros viajes este año." },
-  { stop: 0, photo: "A3", fx: "lift", chip: "Taipéi · Marzo",
+  { stop: 0, photo: "A3", fx: "lift",
+    de: { chip: "Taipeh · März", text: "Ich weiß nicht mehr, ob das vor oder nach dem Kotzen im Club war 🤢" },
+    chip: "Taipéi · Marzo",
     text: "No me acuerdo si esto fue antes o después de vomitar en el boliche 🤢" },
 
-  { stop: 1, photo: "B2", fx: "wave", chip: "Filipinas · Marzo", when: "Parada 2 · Marzo", title: "Filipinas" },
-  { stop: 1, photo: "B5", fx: "zoom", chip: "Filipinas · Marzo",
+  { stop: 1, photo: "B2", fx: "wave",
+    de: { chip: "Philippinen · März", when: "Stopp 2 · März", title: "Philippinen" },
+    chip: "Filipinas · Marzo", when: "Parada 2 · Marzo", title: "Filipinas" },
+  { stop: 1, photo: "B5", fx: "zoom",
+    de: { chip: "Philippinen · März", text: "Kalorien verbrennen und fast nichts essen. ¡Viva Fritaña! 🍗" },
+    chip: "Filipinas · Marzo",
     text: "Quemando calorías y comiendo casi nada. ¡Viva Fritaña! 🍗" },
 
-  { stop: 2, photo: "C4", fx: "cube", chip: "Palawan · Marzo", when: "Parada 3 · Marzo", title: "Palawan",
+  { stop: 2, photo: "C4", fx: "cube",
+    de: { chip: "Palawan · März", when: "Stopp 3 · März", text: "Ich paddle, du posierst. 🛶" },
+    chip: "Palawan · Marzo", when: "Parada 3 · Marzo", title: "Palawan",
     text: "Yo remo, vos posás. 🛶" },
-  { stop: 2, photo: "C1", fx: "lift", chip: "Palawan · Marzo" },
+  { stop: 2, photo: "C1", fx: "lift",
+    de: { chip: "Palawan · März" },
+    chip: "Palawan · Marzo" },
 
-  { stop: 3, photo: "D1", fx: "steps", chip: "La Palma · Mayo", when: "Parada 4 · Mayo", title: "La Palma",
+  { stop: 3, photo: "D1", fx: "steps",
+    de: { chip: "La Palma · Mai", when: "Stopp 4 · Mai", text: "Noch ein Vulkan mit meinem Lindo. 🌋" },
+    chip: "La Palma · Mayo", when: "Parada 4 · Mayo", title: "La Palma",
     text: "Otro volcán con mi lindo. 🌋" },
-  { stop: 3, photo: "G1", fx: "bands", chip: "Gran Canaria · Mayo",
+  { stop: 3, photo: "G1", fx: "bands",
+    de: { chip: "Gran Canaria · Mai", text: "Ein bisschen Party, zur Abwechslung. 🌈" },
+    chip: "Gran Canaria · Mayo",
     text: "Un poco de fiesta, para variar. 🌈" },
-  { stop: 3, photo: "H2", fx: "cube", chip: "Valencia · Mayo",
+  { stop: 3, photo: "H2", fx: "cube",
+    de: { chip: "Valencia · Mai", text: "Und ein bisschen Valencia." },
+    chip: "Valencia · Mayo",
     text: "Y un poquito de Valencia." },
 
-  { stop: 4, photo: "W2", fx: "hearts", chip: "WHOLE · Julio", when: "Parada 5 · Julio", title: "WHOLE",
+  { stop: 4, photo: "W2", fx: "hearts",
+    de: { chip: "WHOLE · Juli", when: "Stopp 5 · Juli", text: "Noch mehr Party, diesmal sogar noch besser. ❤️" },
+    chip: "WHOLE · Julio", when: "Parada 5 · Julio", title: "WHOLE",
     text: "Más fiesta, esta vez todavía mejor. ❤️" },
-  { stop: 4, photo: "W3", fx: "blobs", chip: "WHOLE · Julio" },
+  { stop: 4, photo: "W3", fx: "blobs",
+    de: { chip: "WHOLE · Juli" },
+    chip: "WHOLE · Julio" },
 
-  { stop: 5, photo: "E1", fx: "eclipse", chip: "España · Agosto", when: "Parada 6 · 12 de agosto", title: "España",
+  { stop: 5, photo: "E1", fx: "eclipse",
+    de: { chip: "Spanien · August", when: "Stopp 6 · 12. August", title: "Spanien", text: "Die unglaubliche Sonnenfinsternis. 🌑" },
+    chip: "España · Agosto", when: "Parada 6 · 12 de agosto", title: "España",
     text: "El increíble eclipse. 🌑" },
-  { stop: 5, photo: "E2", fx: "lift", chip: "España · Agosto",
+  { stop: 5, photo: "E2", fx: "lift",
+    de: { chip: "Spanien · August", text: "Mein Lindo ❤️" },
+    chip: "España · Agosto",
     text: "Mi lindo ❤️" },
-  { stop: 5, photo: "E6", fx: "zoom", chip: "Madrid · Agosto",
+  { stop: 5, photo: "E6", fx: "zoom",
+    de: { chip: "Madrid · August" },
+    chip: "Madrid · Agosto",
     text: "¡Viva Fritaña #2! 🇪🇸" },
 
-  { stop: 6, photo: "F3", fx: "cube", chip: "Berlín · Casa", when: "Parada 7 · Casa", title: "Berlín",
+  { stop: 6, photo: "F3", fx: "cube",
+    de: { chip: "Berlin · Zuhause", when: "Stopp 7 · Zuhause", title: "Berlin", text: "Zuhause mit dir ist es auch wunderschön." },
+    chip: "Berlín · Casa", when: "Parada 7 · Casa", title: "Berlín",
     text: "Estar en casa con vos también es hermoso." },
-  { stop: 6, photo: "P1", fx: "rings", chip: "Berlín · 23 de agosto", when: "23 de agosto", title: "¡Sí! 💍",
+  { stop: 6, photo: "P1", fx: "rings",
+    de: { chip: "Berlin · 23. August", when: "23. August", title: "Ja! 💍", text: "Und die schönsten Dinge passieren genau hier." },
+    chip: "Berlín · 23 de agosto", when: "23 de agosto", title: "¡Sí! 💍",
     text: "Y las mejores cosas pasan justo acá." },
 
-  { stop: 7, photo: "J3", fx: "wave", chip: "Corfú · Octubre", when: "Parada 8 · Octubre", title: "Corfú",
+  { stop: 7, photo: "J3", fx: "wave",
+    de: { chip: "Korfu · Oktober", when: "Stopp 8 · Oktober", title: "Korfu", text: "Welches Blau ist schöner: das Meer oder mein Lindo? 💙" },
+    chip: "Corfú · Octubre", when: "Parada 8 · Octubre", title: "Corfú",
     text: "¿Qué azul es más hermoso: el mar o mi lindo? 💙" },
-  { stop: 7, photo: "J5", fx: "lift", chip: "Corfú · Octubre" },
+  { stop: 7, photo: "J5", fx: "lift",
+    de: { chip: "Korfu · Oktober" },
+    chip: "Corfú · Octubre" },
 
   // photo: add the Christmas photo here later (e.g. photo: "X1"); without one it shows a snowy card
-  { stop: 8, photo: null, fx: "steps", chip: "Núremberg · Diciembre", when: "Parada 9 · Diciembre", title: "Navidad",
+  { stop: 8, photo: null, fx: "steps",
+    de: { chip: "Nürnberg · Dezember", when: "Stopp 9 · Dezember", title: "Weihnachten", text: "Weihnachten mit dir und deiner Familie: mit Abstand die schönsten Weihnachten meines Lebens. 🎄" },
+    chip: "Núremberg · Diciembre", when: "Parada 9 · Diciembre", title: "Navidad",
     text: "Navidad con vos y tu familia: lejos, las mejores Navidades de mi vida. 🎄" },
 
   { type: "end", fx: "hearts" }
@@ -171,6 +214,20 @@ const setMask = (el, v, size) => {
   }
 };
 
+/* ================= language ================= */
+const UI = {
+  es: { k: "Para mi lindo 🎄", h1: "Nuestro 2026", p: n => `Un año, ${n} lugares y una sorpresa al final 🎁`,
+        endK: "Está muy cerca…", endH: "Falta un objeto&nbsp;…", endP: "Preguntale a tu lindo por la última llave 🔑",
+        love: "Te amo, mi lindo ❤️", xmas: "Feliz Navidad 🎄", again: "Volver a empezar",
+        hint: "Deslizá hacia arriba", hintStart: "Deslizá hacia arriba para empezar", chip: "Nuestro 2026" },
+  de: { k: "Für meinen Lindo 🎄", h1: "Unser 2026", p: n => `Ein Jahr, ${n} Orte und eine Überraschung am Ende 🎁`,
+        endK: "Ganz in der Nähe…", endH: "Ein Objekt fehlt noch&nbsp;…", endP: "Frag deinen Lindo nach dem letzten Schlüssel 🔑",
+        love: "Ich liebe dich, mein Lindo ❤️", xmas: "Frohe Weihnachten 🎄", again: "Nochmal von vorn",
+        hint: "Nach oben wischen", hintStart: "Nach oben wischen, um zu starten", chip: "Unser 2026" }
+};
+let LANG = localStorage.getItem("lang") === "de" ? "de" : "es";
+const tx = (s, k) => (LANG === "de" && s.de && k in s.de) ? s.de[k] : s[k];
+
 /* ================= building slides ================= */
 function build(s) {
   const el = document.createElement("section");
@@ -178,17 +235,19 @@ function build(s) {
   if (s.type === "intro") {
     el.classList.add("intro");
     el.innerHTML = `<div class="inner"><div class="radar"><span></span><span></span><span></span><div class="core">🎁</div></div>
-      <div class="k">Para mi lindo 🎄</div><h1>Nuestro 2026</h1>
-      <p>Un año, ${TOTAL_STOPS} lugares y una sorpresa al final 🎁</p></div>`;
+      <div class="k">${UI[LANG].k}</div><h1>${UI[LANG].h1}</h1>
+      <p>${UI[LANG].p(TOTAL_STOPS)}</p>
+      <div class="lang"><button data-lang="es" class="${LANG === "es" ? "on" : ""}">🇦🇷 Español</button><button data-lang="de" class="${LANG === "de" ? "on" : ""}">🇩🇪 Deutsch</button></div></div>`;
   } else if (s.type === "end") {
     el.classList.add("end");
     el.innerHTML = Array.from({ length: 14 }, (_, i) =>
       `<span class="float" style="left:${(i * 37) % 96}%;animation-duration:${6 + (i * 7) % 5}s;animation-delay:${(i * 1.3) % 6}s">${["❤️", "💛", "✨", "💖"][i % 4]}</span>`).join("") +
       `<div class="inner"><div class="radar"><span></span><span></span><span></span><div class="core">🔑</div></div>
-      <div class="k">Está muy cerca…</div>
-      <h1>Falta un objeto&nbsp;…</h1>
-      <p><b>Preguntale a tu lindo por la última llave 🔑</b></p>
-      <div class="es">Te amo, mi lindo ❤️<small>Feliz Navidad 🎄</small></div></div>`;
+      <div class="k">${UI[LANG].endK}</div>
+      <h1>${UI[LANG].endH}</h1>
+      <p><b>${UI[LANG].endP}</b></p>
+      <div class="es">${UI[LANG].love}<small>${UI[LANG].xmas}</small></div>
+      <button class="again">↺ ${UI[LANG].again}</button></div>`;
   } else if (!s.photo) {
     el.classList.add("xmas");
     el.innerHTML = `<div class="tilt"><div class="scene">${Array.from({ length: 22 }, (_, i) =>
@@ -196,9 +255,9 @@ function build(s) {
       <div class="tree">🎄</div></div></div>
       <div class="shade"></div>
       <div class="cap">
-        ${s.when ? `<div class="when">${s.when}</div>` : ""}
-        ${s.title ? `<h2>${s.title}</h2>` : ""}
-        ${s.text ? `<p>${s.text}</p>` : ""}
+        ${tx(s, "when") ? `<div class="when">${tx(s, "when")}</div>` : ""}
+        ${tx(s, "title") ? `<h2>${tx(s, "title")}</h2>` : ""}
+        ${tx(s, "text") ? `<p>${tx(s, "text")}</p>` : ""}
       </div>`;
   } else {
     el.innerHTML = `
@@ -208,10 +267,9 @@ function build(s) {
       </div></div></div>
       <div class="shade"></div>
       <div class="cap">
-        ${s.when ? `<div class="when">${s.when}</div>` : ""}
-        ${s.title ? `<h2>${s.title}</h2>` : ""}
-        ${s.text ? `<p>${s.text}</p>` : ""}
-        ${s.es ? `<div class="es">${s.es}<small>${s.esDe}</small></div>` : ""}
+        ${tx(s, "when") ? `<div class="when">${tx(s, "when")}</div>` : ""}
+        ${tx(s, "title") ? `<h2>${tx(s, "title")}</h2>` : ""}
+        ${tx(s, "text") ? `<p>${tx(s, "text")}</p>` : ""}
       </div>`;
   }
   el.parts = {
@@ -223,6 +281,24 @@ function build(s) {
 }
 const els = SLIDES.map(build);
 els.forEach(e => { e.hidden = true; $("deck").insertBefore(e, $("under")); });
+document.documentElement.lang = LANG;
+function setLang(l) {
+  if (l === LANG) return;
+  LANG = l; localStorage.setItem("lang", l); document.documentElement.lang = l;
+  SLIDES.forEach((s, i) => { const n = build(s); n.hidden = true; els[i].replaceWith(n); els[i] = n; });
+  show(cur);
+}
+// back to the first slide with a short fade
+function restart() {
+  if (run) return;
+  deck.style.transition = "opacity .45s"; deck.style.opacity = 0;
+  setTimeout(() => { show(0); deck.style.opacity = 1; setTimeout(() => deck.style.transition = "", 500); }, 450);
+}
+addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.lang) setLang(b.dataset.lang);
+  else if (b.classList.contains("again")) restart();
+});
 
 /* ================= fitting faces on a tall phone screen =================
    Where the faces sit horizontally in each photo (0 = left edge, 1 = right edge), from face detection.
@@ -230,7 +306,7 @@ els.forEach(e => { e.hidden = true; $("deck").insertBefore(e, $("under")); });
    too far apart (a blurred copy of the photo fills the space above and below). */
 const FACES = { A2: [.39, .55], A3: [.41, .67], B2: [.31, .66], B5: [.39, .61], C4: [.45, .50], C1: [.18, .63],
   D1: [.21, .57], G1: [.33, .74], H2: [.61, .72], W2: [.43, .51], W3: [0, 1], E2: [.43, .65], E6: [.50, .82],
-  F3: [.17, .92], P1: [.32, .42], J3: [.63, .71], J5: [.23, .27] };
+  F3: [.17, .92], P1: [.30, .78], J3: [.63, .71], J5: [.23, .27] };
 function applyFit(el) {
   const s = SLIDES[els.indexOf(el)], fit = el.querySelector(".fit");
   if (!fit) return;
@@ -561,11 +637,11 @@ function show(i) {
   els.forEach((e, k) => { e.hidden = k !== i; rest(e); });
   cur = i;
   const s = SLIDES[i];
-  $("chipText").textContent = s.chip || "Nuestro 2026";
+  $("chipText").textContent = tx(s, "chip") || UI[LANG].chip;
   $("top").style.opacity = s.type ? 0 : 1;
   $("bars").innerHTML = Array.from({ length: TOTAL_STOPS }, (_, k) => `<i class="${s.stop != null && k <= s.stop ? "on" : ""}"></i>`).join("");
   $("hint").style.opacity = i < SLIDES.length - 1 ? 1 : 0;
-  $("hintText").textContent = i === 0 ? "Deslizá hacia arriba para empezar" : "Deslizá hacia arriba";
+  $("hintText").textContent = i === 0 ? UI[LANG].hintStart : UI[LANG].hint;
   [i + 1, i + 2].forEach(k => SLIDES[k] && SLIDES[k].photo &&
     ["", "_full", "_cut"].forEach(x => new Image().src = `img/${SLIDES[k].photo}${x}.webp`));
 }
