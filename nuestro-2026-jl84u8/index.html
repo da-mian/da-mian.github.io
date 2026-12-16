@@ -63,7 +63,7 @@
   #hint .chev { display: block; margin: 0 auto 4px; width: 22px; height: 22px; animation: bob 1.6s ease-in-out infinite; }
   @keyframes bob { 0%,100% { transform: translateY(4px); opacity: .5 } 50% { transform: translateY(-6px); opacity: 1 } }
 
-  /* Intro and the key at the end (Find My style) */
+  /* Intro and the closing message (Find My style) */
   .intro, .end { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 16px; padding: 30px; }
   .intro { background: radial-gradient(circle at 50% 38%, #12301c 0%, #050607 60%); }
   .end { background: radial-gradient(circle at 50% 38%, #3a2a08 0%, #070503 62%); }
@@ -216,12 +216,12 @@ const setMask = (el, v, size) => {
 
 /* ================= language ================= */
 const UI = {
-  es: { k: "Para mi lindo 🎄", h1: "Nuestro 2026", p: n => `Un año, ${n} lugares y una sorpresa al final 🎁`,
-        endK: "Está muy cerca…", endH: "Falta un objeto&nbsp;…", endP: "Preguntale a tu lindo por la última llave 🔑",
+  es: { k: "Para mi lindo 🎄", h1: "Nuestro 2026", p: n => `Un año, ${n} paradas y vos conmigo ❤️`,
+        endK: "23 de agosto · Berlín", endH: "Nuestra cocina", endP: "Tantos viajes y el «sí» más lindo de mi vida te lo di en casa.",
         love: "Te amo, mi lindo ❤️", xmas: "Feliz Navidad 🎄", again: "Volver a empezar",
         hint: "Deslizá hacia arriba", hintStart: "Deslizá hacia arriba para empezar", chip: "Nuestro 2026" },
-  de: { k: "Für meinen Lindo 🎄", h1: "Unser 2026", p: n => `Ein Jahr, ${n} Orte und eine Überraschung am Ende 🎁`,
-        endK: "Ganz in der Nähe…", endH: "Ein Objekt fehlt noch&nbsp;…", endP: "Frag deinen Lindo nach dem letzten Schlüssel 🔑",
+  de: { k: "Für meinen Lindo 🎄", h1: "Unser 2026", p: n => `Ein Jahr, ${n} Stationen und du an meiner Seite ❤️`,
+        endK: "23. August · Berlin", endH: "Unsere Küche", endP: "So viele Reisen, und das schönste Ja meines Lebens hab ich dir zu Hause gegeben.",
         love: "Ich liebe dich, mein Lindo ❤️", xmas: "Frohe Weihnachten 🎄", again: "Nochmal von vorn",
         hint: "Nach oben wischen", hintStart: "Nach oben wischen, um zu starten", chip: "Unser 2026" }
 };
@@ -242,7 +242,7 @@ function build(s) {
     el.classList.add("end");
     el.innerHTML = Array.from({ length: 14 }, (_, i) =>
       `<span class="float" style="left:${(i * 37) % 96}%;animation-duration:${6 + (i * 7) % 5}s;animation-delay:${(i * 1.3) % 6}s">${["❤️", "💛", "✨", "💖"][i % 4]}</span>`).join("") +
-      `<div class="inner"><div class="radar"><span></span><span></span><span></span><div class="core">🔑</div></div>
+      `<div class="inner"><div class="radar"><span></span><span></span><span></span><div class="core">💍</div></div>
       <div class="k">${UI[LANG].endK}</div>
       <h1>${UI[LANG].endH}</h1>
       <p><b>${UI[LANG].endP}</b></p>
