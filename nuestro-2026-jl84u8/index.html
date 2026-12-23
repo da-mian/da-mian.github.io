@@ -40,6 +40,8 @@
   /* Caption */
   .cap { position: absolute; left: 22px; right: 22px; bottom: calc(86px + env(safe-area-inset-bottom));
     will-change: transform, opacity; text-shadow: 0 1px 12px rgba(0,0,0,.5); }
+  .caption-top .cap { top: calc(76px + env(safe-area-inset-top)); bottom: auto; }
+  .caption-top .shade { background: linear-gradient(rgba(0,0,0,.62), rgba(0,0,0,.48) 31%, transparent 53%, transparent 85%, rgba(0,0,0,.7)); }
   .cap .when { font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
   .cap h2 { margin: 4px 0 8px; font-size: 40px; line-height: 1; letter-spacing: -.03em; font-weight: 800; }
   .cap p { margin: 0; font-size: 17px; line-height: 1.42; max-width: 340px; color: rgba(255,255,255,.94); }
@@ -188,8 +190,7 @@ const SLIDES = [
     de: { chip: "Korfu · Oktober" },
     chip: "Corfú · Octubre" },
 
-  // photo: add the Christmas photo here later (e.g. photo: "X1"); without one it shows a snowy card
-  { stop: 8, photo: null, fx: "steps",
+  { stop: 8, photo: "X1", captionTop: true, fx: "steps",
     de: { chip: "Nürnberg · Dezember", when: "Stopp 9 · Dezember", title: "Weihnachten", text: "Weihnachten mit dir und deiner Familie: mit Abstand die schönsten Weihnachten meines Lebens. 🎄" },
     chip: "Núremberg · Diciembre", when: "Parada 9 · Diciembre", title: "Navidad",
     text: "Navidad con vos y tu familia: lejos, las mejores Navidades de mi vida. 🎄" },
@@ -232,6 +233,7 @@ const tx = (s, k) => (LANG === "de" && s.de && k in s.de) ? s.de[k] : s[k];
 function build(s) {
   const el = document.createElement("section");
   el.className = "slide";
+  if (s.captionTop) el.classList.add("caption-top");
   if (s.type === "intro") {
     el.classList.add("intro");
     el.innerHTML = `<div class="inner"><div class="radar"><span></span><span></span><span></span><div class="core">🎁</div></div>
@@ -306,7 +308,7 @@ addEventListener("click", e => {
    too far apart (a blurred copy of the photo fills the space above and below). */
 const FACES = { A2: [.39, .55], A3: [.41, .67], B2: [.31, .66], B5: [.39, .61], C4: [.45, .50], C1: [.18, .63],
   D1: [.21, .57], G1: [.33, .74], H2: [.61, .72], W2: [.43, .51], W3: [0, 1], E2: [.43, .65], E6: [.50, .82],
-  F3: [.17, .92], P1: [.30, .78], J3: [.63, .71], J5: [.23, .27] };
+  F3: [.17, .92], P1: [.30, .78], J3: [.63, .71], J5: [.23, .27], X1: [.22, .79] };
 function applyFit(el) {
   const s = SLIDES[els.indexOf(el)], fit = el.querySelector(".fit");
   if (!fit) return;
