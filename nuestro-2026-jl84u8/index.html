@@ -75,14 +75,23 @@
   .radar span:nth-child(2) { animation-delay: .87s; } .radar span:nth-child(3) { animation-delay: 1.73s; }
   .radar .core { position: absolute; inset: 76px; border-radius: 50%; background: var(--ring, var(--accent));
     box-shadow: 0 0 50px var(--ring, var(--accent)); display: grid; place-items: center; font-size: 28px; }
-  .end .radar { --ring: #ffcc33; }
-  .end .radar .core { font-size: 30px; animation: glow 2.2s ease-in-out infinite; }
-  @keyframes glow { 50% { box-shadow: 0 0 90px #ffcc33; } }
   @keyframes ping { 0% { transform: scale(.3); opacity: .9 } 100% { transform: scale(1.2); opacity: 0 } }
   .k { font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
   .intro h1, .end h1 { margin: 0; font-size: 34px; letter-spacing: -.03em; line-height: 1.1; }
   .intro p, .end p { margin: 0; color: var(--muted); font-size: 17px; line-height: 1.45; max-width: 300px; }
-  .end p b { color: #fff; }
+
+  .tree-photo { position:absolute; width:min(113vw,78vh); aspect-ratio:3/4; top:50%; left:50%; transform:translate(-50%,-50%); }
+  .tree-photo::after { content:""; position:absolute; inset:-1px; background:linear-gradient(#110b04,transparent 32%,transparent 61%,#080502); }
+  .tree-photo i { position:absolute; width:4px; height:4px; background:white; border-radius:50%; box-shadow:0 0 7px 3px #fff3bb,0 0 20px 10px #ffb643; animation:twinkle 2.7s ease-in-out infinite; }
+  @keyframes twinkle { 0%,55%,100% {opacity:0;transform:scale(.3)} 75% {opacity:1;transform:scale(1.3)} }
+  .slide.end { padding:0; background:linear-gradient(#110b04,#080502); }
+  .end .inner { position:absolute; inset:max(5vh,env(safe-area-inset-top)) 16px max(3vh,env(safe-area-inset-bottom)); gap:1.4vh; }
+  .end h1 { margin-bottom:auto; font: bold min(13vh,26vw)/1 Georgia,serif; color:#ffdc91; letter-spacing:-.055em; }
+  .end h1 span { display:block; font:italic 3.2vh Georgia,serif; color:white; letter-spacing:0; }
+  .end p { color:white; font-size:clamp(14px,2.1vh,18px); text-wrap:balance; line-height:1.3; }
+  .end .es { margin:0; }
+  .end button.again { margin:0; padding:7px 16px; background:#ffffff12; color:white; border-color:#ffffff42; font-size:14px; }
+  @media (prefers-reduced-motion: reduce) { .tree-photo i { display:none } }
   .lang { display: flex; gap: 10px; margin-top: 10px; }
   .lang button, .again { font: inherit; font-size: 15px; font-weight: 600; color: #fff; border: 1px solid rgba(255,255,255,.25);
     background: rgba(255,255,255,.08); border-radius: 999px; padding: 9px 16px; cursor: pointer; touch-action: manipulation; }
@@ -195,7 +204,7 @@ const SLIDES = [
     chip: "Núremberg · Diciembre", when: "Parada 9 · Diciembre", title: "Navidad",
     text: "Navidad con vos y tu familia: lejos, las mejores Navidades de mi vida. 🎄" },
 
-  { type: "end", fx: "hearts" }
+  { type: "end", fx: "starlight" }
 ];
 
 /* ================= helpers ================= */
@@ -218,11 +227,11 @@ const setMask = (el, v, size) => {
 /* ================= language ================= */
 const UI = {
   es: { k: "Para mi lindo 🎄", h1: "Nuestro 2026", p: n => `Un año, ${n} paradas y vos conmigo ❤️`,
-        endK: "23 de agosto · Berlín", endH: "Nuestra cocina", endP: "Tantos viajes y el «sí» más lindo de mi vida te lo di en casa.",
+        endK: "Y ahora…", endP: "Diez años juntos, casamiento, luna de miel… ¡Y todo lo que nos espera!",
         love: "Te amo, mi lindo ❤️", xmas: "Feliz Navidad 🎄", again: "Volver a empezar",
         hint: "Deslizá hacia arriba", hintStart: "Deslizá hacia arriba para empezar", chip: "Nuestro 2026" },
   de: { k: "Für meinen Lindo 🎄", h1: "Unser 2026", p: n => `Ein Jahr, ${n} Stationen und du an meiner Seite ❤️`,
-        endK: "23. August · Berlin", endH: "Unsere Küche", endP: "So viele Reisen, und das schönste Ja meines Lebens hab ich dir zu Hause gegeben.",
+        endK: "Und jetzt…", endP: "Zehn Jahre zusammen, Hochzeit, Flitterwochen… und alles, was noch vor uns liegt!",
         love: "Ich liebe dich, mein Lindo ❤️", xmas: "Frohe Weihnachten 🎄", again: "Nochmal von vorn",
         hint: "Nach oben wischen", hintStart: "Nach oben wischen, um zu starten", chip: "Unser 2026" }
 };
@@ -242,14 +251,17 @@ function build(s) {
       <div class="lang"><button data-lang="es" class="${LANG === "es" ? "on" : ""}">🇦🇷 Español</button><button data-lang="de" class="${LANG === "de" ? "on" : ""}">🇩🇪 Deutsch</button></div></div>`;
   } else if (s.type === "end") {
     el.classList.add("end");
-    el.innerHTML = Array.from({ length: 14 }, (_, i) =>
-      `<span class="float" style="left:${(i * 37) % 96}%;animation-duration:${6 + (i * 7) % 5}s;animation-delay:${(i * 1.3) % 6}s">${["❤️", "💛", "✨", "💖"][i % 4]}</span>`).join("") +
-      `<div class="inner"><div class="radar"><span></span><span></span><span></span><div class="core">💍</div></div>
-      <div class="k">${UI[LANG].endK}</div>
-      <h1>${UI[LANG].endH}</h1>
-      <p><b>${UI[LANG].endP}</b></p>
-      <div class="es">${UI[LANG].love}<small>${UI[LANG].xmas}</small></div>
-      <button class="again">↺ ${UI[LANG].again}</button></div>`;
+    el.innerHTML = `
+      <div class="tree-photo"><img src="img/X2.webp" alt="">
+        ${[[15,24],[27,29],[69,22],[87,30],[48,32],[56,41],[9,39],[94,43],[34,18],[77,11],[21,9],[60,26]].map(([x,y],i) =>
+          `<i style="left:${x}%;top:${y}%;animation-delay:-${i*.63}s"></i>`).join("")}
+      </div>
+      <div class="inner">
+        <h1><span>${UI[LANG].endK}</span>2027</h1>
+        <p>${UI[LANG].endP}</p>
+        <div class="es">${UI[LANG].love}<small>${UI[LANG].xmas}</small></div>
+        <button class="again">↺ ${UI[LANG].again}</button>
+      </div>`;
   } else if (!s.photo) {
     el.classList.add("xmas");
     el.innerHTML = `<div class="tilt"><div class="scene">${Array.from({ length: 22 }, (_, i) =>
@@ -382,6 +394,24 @@ function burst(list, k, cx, cy, spread) {
 
 /* ================= the effects ================= */
 const FX = {
+  starlight: {
+    setup() {
+      this.glow = add("over","inset:0;background:radial-gradient(circle at 50% 20%,#fffbe0,#ffbe5380 30%,transparent 75%)");
+      this.lights = many(36,i => add("over","top:0;left:0;color:#ffefbe;text-shadow:0 0 10px #ffb329;font-size:"+(9+i%5*4)+"px","✦"));
+    },
+    render(a,b,t) {
+      b.style.zIndex=3;
+      b.style.opacity=smooth(t,.1,.56);
+      b.parts.inner.style.opacity=smooth(t,.54,.99);
+      b.parts.inner.style.transform="translateY("+((1-ease(t))*40)+"px)";
+      this.glow.style.opacity=bell(t,.36,.33);
+      this.lights.forEach((star,i)=>{
+        const k=clamp((t-i%6*.032)/.80), angle=i*2.4, r=ease(k)*W()*(.28+i%9*.06);
+        star.style.transform=`translate(${W()*.5+Math.cos(angle)*r}px,${H()*.2+Math.sin(angle)*r+k*k*70}px) rotate(${k*120}deg)`;
+        star.style.opacity=Math.sin(Math.PI*k);
+      });
+    }
+  },
   // the next photo swings up as a 3D card with a shine, its people land last as a sticker
   lift: {
     setup() { this.shine = add("over", "top:0;bottom:0;left:-60%;width:60%;opacity:0;background:linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent)"); },
