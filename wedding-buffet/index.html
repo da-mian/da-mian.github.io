@@ -20,7 +20,7 @@ async function openViewer() {
   }
   const bytes = Uint8Array.from(atob(token.replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0))
   const key = await crypto.subtle.importKey('raw', bytes, 'AES-GCM', false, ['decrypt'])
-  const response = await fetch('./viewer.bin')
+  const response = await fetch('./viewer.bin?v=2')
   if (!response.ok) throw Error()
   const data = await response.arrayBuffer()
   const html = await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},key,data.slice(12))
