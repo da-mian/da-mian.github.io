@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Wedding buffet · 3D</title>
+<style>
+body {display:grid;place-items:center;margin:0;min-height:100dvh;background:#eeeae2;color:#274c40;font:16px system-ui;text-align:center}
+main {max-width:28rem;padding:1.5rem}h1 {font:normal 32px Georgia}
+</style>
+<main><h1>Wedding buffet</h1><p role="status">Opening the 3D viewer…</p></main>
+<script type="module">
+const status = document.querySelector('p')
+async function openViewer() {
+  const token = location.hash.slice(1)
+  if (!/^[\w-]{43}$/.test(token)) {
+    status.textContent = 'Open the complete invitation link, including the part after #.'
+    return
+  }
+  const bytes = Uint8Array.from(atob(token.replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0))
+  const key = await crypto.subtle.importKey('raw', bytes, 'AES-GCM', false, ['decrypt'])
+  const response = await fetch('./viewer.bin')
+  if (!response.ok) throw Error()
+  const data = await response.arrayBuffer()
+  const html = await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},key,data.slice(12))
+  if (!document.createElement('canvas').getContext('webgl2')) {
+    status.textContent = 'This 3D view requires WebGL 2. Try opening the link in Safari or Chrome with hardware acceleration enabled.'
+    return
+  }
+  document.open()
+  document.write(new TextDecoder().decode(html))
+  document.close()
+}
+addEventListener('hashchange',()=>location.reload())
+openViewer().catch(()=>{status.textContent='Could not open the viewer. Check the full link and your connection, then reload.'})
+</script>
+</html>
